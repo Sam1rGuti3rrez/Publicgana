@@ -16,10 +16,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
-function getDatabaseIdentity(databaseName: string) {
-  return createHash("sha256").update(databaseName).digest("hex").slice(0, 12);
-}
-
 function logAuthDiagnostic(
   event:
     | "body_received"
@@ -29,12 +25,25 @@ function logAuthDiagnostic(
     | "bcrypt_match"
     | "password_mismatch"
     | "database_error"
-    | "database_identity_verified",
+    | "database_identity_verified"
+    | "email_match_result",
   databaseIdentity?: string,
+  matches?: {
+    exactMatch: boolean;
+    caseInsensitiveMatch: boolean;
+    trimmedCaseInsensitiveMatch: boolean;
+  },
 ) {
   console.info("AUTH_DIAGNOSTIC", {
     event,
     ...(databaseIdentity ? { databaseIdentity } : {}),
+    ...(matches
+      ? {
+          exact_match: matches.exactMatch,
+          case_insensitive_match: matches.caseInsensitiveMatch,
+          trimmed_case_insensitive_match: matches.trimmedCaseInsensitiveMatch,
+        }
+      : {}),
   });
 }
 
@@ -50,7 +59,9 @@ export async function POST(request: Request) {
     const body = await request.json();
     logAuthDiagnostic("body_received");
 
-    const correo = body.correo?.trim();
+    const correoRecibido =
+      typeof body.correo === "string" ? body.correo : "";
+    const correo = correoRecibido.trim();
     const contrasena = body.contrasena;
 
     if (!correo || !contrasena) {
@@ -68,13 +79,69 @@ export async function POST(request: Request) {
 
     try {
       prisma = getPrisma();
-      const [{ databaseName }] = await prisma.$queryRaw<{
+      const [databaseIdentityRow] = await prisma.$queryRaw<{
         databaseName: string;
-      }[]>`SELECT current_database() AS "databaseName"`;
+        databaseSchema: string;
+        serverAddress: string | null;
+        serverPort: number | null;
+      }[]>`
+        SELECT
+          current_database() AS "databaseName",
+          current_schema() AS "databaseSchema",
+          inet_server_addr()::text AS "serverAddress",
+          inet_server_port() AS "serverPort"
+      `;
+
+      const identitySource = [
+        databaseIdentityRow.databaseName,
+        databaseIdentityRow.databaseSchema,
+        databaseIdentityRow.serverAddress ?? "",
+        databaseIdentityRow.serverPort?.toString() ?? "",
+      ].join("|");
       logAuthDiagnostic(
         "database_identity_verified",
-        getDatabaseIdentity(databaseName),
+        createHash("sha256")
+          .update(identitySource)
+          .digest("hex")
+          .slice(0, 12),
       );
+
+      const exactMatch = Boolean(
+        await prisma.usuario.findUnique({
+          where: { correo: correoRecibido },
+          select: { id: true },
+        }),
+      );
+
+      const caseInsensitiveMatch = Boolean(
+        await prisma.usuario.findFirst({
+          where: {
+            correo: {
+              equals: correoRecibido,
+              mode: "insensitive",
+            },
+          },
+          select: { id: true },
+        }),
+      );
+
+      const trimmedCaseInsensitiveMatch = Boolean(
+        await prisma.usuario.findFirst({
+          where: {
+            correo: {
+              equals: correo.trim(),
+              mode: "insensitive",
+            },
+          },
+          select: { id: true },
+        }),
+      );
+
+      logAuthDiagnostic("email_match_result", undefined, {
+        exactMatch,
+        caseInsensitiveMatch,
+        trimmedCaseInsensitiveMatch,
+      });
 
       usuario = await prisma.usuario.findUnique({
         where: {
