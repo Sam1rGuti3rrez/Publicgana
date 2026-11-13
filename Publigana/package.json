@@ -1,0 +1,6 @@
+{
+  "name": "publigana-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monorepo metadata for local SonarQube analysis"
+}
