@@ -28,7 +28,7 @@ export default function Footer() {
         </div>
 
         <p className="mt-[20px] text-left text-[0.8rem] text-[rgba(246,241,231,0.4)] sm:mt-[24px] sm:text-center">
-          © 2026 PubliGana · publigana.com · Bogotá, Colombia
+          ©2027 PubliGana · publigana.com · Bogotá, Colombia
         </p>
       </div>
     </footer>
