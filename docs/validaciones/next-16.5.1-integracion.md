@@ -1,5 +1,7 @@
 # Validación de integración — Next.js 16.5.1
 
+> **Registro histórico (2026-12-09 a 2026-12-10):** la versión actual del lockfile es Next.js 16.5.3. Los resultados y decisiones de este informe describen exclusivamente las ejecuciones documentadas aquí y no verifican el estado actual del proyecto.
+
 **Fecha:** 2026-12-09  
 **Repositorio:** `Publicgana`  
 **Aplicación:** `Publigana/publigana-next`  

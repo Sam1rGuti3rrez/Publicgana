@@ -18,3 +18,4 @@ Los siguientes títulos y hashes abreviados se observaron en el historial Git lo
 ## Cambios documentales
 
 - Documentación técnica inicial de arquitectura, puesta en marcha, base de datos, API, seguridad, aplicación móvil y registro de decisiones. Fecha del trabajo documental: 2026-10-09; no corresponde a una versión de producto.
+- 2026-12-30 — Revisión de la documentación de Next.js con versiones del lockfile, arquitectura App Router, dashboard conectado a Prisma y autorización vigente. Sin cambios en código o dependencias.

@@ -4,7 +4,19 @@
 
 `Publigana/publigana-mobile` usa Expo, Expo Router, React Native, TypeScript, Axios, React Hook Form y Zod, según `package.json`. Las rutas viven en `src/app`; el estado de autenticación está en `src/context/AuthContext.tsx`; API y autenticación están en `src/services`; persistencia de token está en `src/storage/tokenStorage.ts`.
 
-La URL base del backend está definida en `src/services/api.ts`. No se observó variable de entorno Expo para reemplazarla. El valor del código está destinado a desarrollo de red local y no se copia aquí; el dispositivo/emulador debe poder alcanzar el servidor configurado.
+El cliente Axios de `src/services/api.ts` usa opcionalmente `EXPO_PUBLIC_API_URL`. Configúrala en `Publigana/publigana-mobile/.env`, en la raíz de la aplicación Expo:
+
+```dotenv
+EXPO_PUBLIC_API_URL=http://<HOST_ACCESIBLE>:3000/api
+```
+
+Sustituye el marcador por una dirección alcanzable desde el dispositivo; la URL debe incluir `/api` porque los servicios agregan rutas como `/auth/login` y `/usuarios/me`. El cliente elimina barras finales. En producción, configura el dominio HTTPS de la API. Las variables `EXPO_PUBLIC_*` se incorporan al bundle y son públicas: no las uses para secretos. El `.env` local está ignorado por Git.
+
+Si la variable no está definida, el código usa `http://10.0.2.2:3000/api` en Android y `http://localhost:3000/api` en las demás plataformas. `10.0.2.2` es el acceso al host desde el emulador Android; en un dispositivo Android físico se debe definir un host accesible en la red. `localhost` solo sirve cuando el runtime comparte el host de desarrollo, por ejemplo en desarrollo web local o un simulador; en dispositivos físicos configura una dirección accesible.
+
+No dejes la variable definida como cadena vacía: el cliente solo usa el fallback si está ausente y no valida el valor configurado. En Expo Web, cambiar la URL no cambia CORS del backend: login y registro permiten únicamente el origen `http://localhost:8081`, y `GET /api/usuarios/me` no declara cabeceras CORS. Por eso el flujo web puede fallar desde otros orígenes; en apps nativas CORS del navegador no aplica.
+
+Después de cambiar `.env`, reinicia Expo (`npm start`) y recarga la aplicación para que el nuevo valor se incorpore al bundle.
 
 ## Funcionalidad observada
 

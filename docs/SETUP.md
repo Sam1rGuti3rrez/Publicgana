@@ -1,8 +1,22 @@
 # Puesta en marcha, configuración y calidad
 
-## Requisitos y ubicación
+## Requisitos, versiones y ubicación
 
-No hay `package.json` en la raíz Git. Instala y ejecuta cada aplicación desde su propio directorio. Los manifiestos no fijan una versión mínima de Node.js; usa una versión compatible con Next.js/Expo y con los lockfiles presentes. La web requiere PostgreSQL accesible para las operaciones de datos.
+No hay `package.json` en la raíz Git. Instala y ejecuta cada aplicación desde su propio directorio. Los manifiestos no declaran un campo `engines`; los paquetes bloqueados sí imponen los requisitos de Node.js indicados abajo. La web requiere PostgreSQL accesible para las operaciones de datos.
+
+Versiones bloqueadas en `Publigana/publigana-next/package-lock.json` (no son necesariamente las versiones instaladas en una máquina concreta):
+
+| Tecnología | Versión bloqueada |
+| --- | --- |
+| Next.js | 16.5.3 |
+| React / React DOM | 19.2.8 / 19.2.8 |
+| TypeScript | 5.9.3 |
+| Prisma CLI | 7.10.1 |
+| `@prisma/client` | 7.10.0 |
+| `@prisma/adapter-pg` | 7.9.1 |
+| PostgreSQL driver `pg` | 8.23.0 |
+
+Los paquetes Prisma del lockfile requieren Node.js `^20.19`, `^22.12` o `>=24`; Next.js requiere `>=20.9`. Usa una versión que satisfaga ambas restricciones. El repositorio no fija una versión de npm.
 
 ## Web Next.js
 
@@ -19,7 +33,7 @@ Variables leídas por el código web/Prisma:
 | --- | --- | --- |
 | `DATABASE_URL` | Sí para Prisma CLI y consultas a base | URL PostgreSQL; `prisma.config.ts` la lee con `env()` y `app/lib/prisma.ts` la pasa a PrismaPg. |
 | `JWT_SECRET` | Sí para cargar el módulo JWT | Firma y verificación de tokens. Debe ser un valor secreto aleatorio gestionado fuera del código. |
-| `WEB_ORIGIN` | Recomendada; necesaria para sesión web ADMIN en producción | Origen HTTP(S) confiable de la web. En desarrollo, si no se configura, el código usa `http://localhost:3000`; en producción no hay fallback. |
+| `WEB_ORIGIN` | Recomendada, especialmente en producción | Origen HTTP(S) confiable de la web. En desarrollo, si no se configura, el código usa `http://localhost:3000`. En producción, si se omite, la validación compara el origen de la solicitud con el host recibido bajo HTTPS; configúrala explícitamente para fijar el origen esperado. |
 | `NODE_ENV` | Gestionada por Next.js | Controla, entre otros, la bandera `Secure` de la cookie y el fallback de desarrollo para `WEB_ORIGIN`. No suele configurarse manualmente en un despliegue Next.js. |
 
 No se incluye un `.env.example` versionado. Crea localmente `Publigana/publigana-next/.env` con valores proporcionados/generados para tu entorno; no copies secretos a documentos ni al control de versiones:
@@ -52,6 +66,7 @@ Los scripts web declarados:
 | `npm run test:location-form` | Pruebas de estado del formulario de ubicación. |
 | `npm run test:register` | Pruebas del flujo de registro. |
 | `npm run test:security` | Pruebas de sesión y seguridad web. |
+| `npm run test:authorization` | Pruebas de roles, permisos, políticas de propiedad y respuestas de autorización. |
 
 Comprobaciones adicionales:
 
@@ -70,7 +85,13 @@ npm ci
 npm start
 ```
 
-Scripts presentes en el manifiesto móvil: `start`, `reset-project`, `android`, `ios`, `web` y `lint`. No hay scripts declarados de test, typecheck o build. La URL base de API está codificada en `src/services/api.ts`; debe apuntar a un host alcanzable desde el dispositivo/emulador. No se observó una variable Expo pública para esa URL. No incluyas secretos de servidor en el bundle móvil.
+Scripts presentes en el manifiesto móvil: `start`, `reset-project`, `android`, `ios`, `web` y `lint`. No hay scripts declarados de test, typecheck o build. El cliente lee opcionalmente `EXPO_PUBLIC_API_URL` desde `Publigana/publigana-mobile/.env`; incluye `/api` en la URL, por ejemplo:
+
+```dotenv
+EXPO_PUBLIC_API_URL=http://<HOST_ACCESIBLE>:3000/api
+```
+
+En producción usa el dominio HTTPS de la API. Si la variable falta, `src/services/api.ts` usa `http://10.0.2.2:3000/api` en Android y `http://localhost:3000/api` en otras plataformas; esos valores predeterminados no sustituyen una dirección alcanzable desde un dispositivo físico. Reinicia Expo (`npm start`) y recarga la aplicación después de cambiar la variable. Las variables `EXPO_PUBLIC_*` son públicas y quedan en el cliente: no incluyas secretos de servidor. Consulta [Aplicación móvil](MOBILE.md) para los detalles por plataforma.
 
 ## Prisma, migraciones y seed
 

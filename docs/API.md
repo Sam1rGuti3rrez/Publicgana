@@ -4,16 +4,16 @@
 
 Las rutas se implementan como Route Handlers en `Publigana/publigana-next/app/api`. Los contratos siguientes describen el código actual; no equivalen a una especificación OpenAPI. Las validaciones de cada ruta son manuales.
 
-Las rutas que requieren Bearer esperan un JWT en el header `Authorization`, con esquema `Bearer`. Algunas rutas administrativas aceptan también la cookie web `publigana_admin_session`.
+Las rutas protegidas resuelven identidad desde un JWT en el header `Authorization: Bearer <token>` o desde la cookie web `publigana_admin_session`, mediante el helper compartido. El acceso final depende del rol o permiso aplicado por cada handler.
 
 | Método | Ruta | Acceso | Propósito |
 | --- | --- | --- | --- |
 | `POST`, `OPTIONS` | `/api/auth/register` | Público; OPTIONS es preflight | Crear promotor o usuario negocio con residencia declarada en Colombia. |
 | `POST`, `OPTIONS` | `/api/auth/login` | Público; OPTIONS es preflight | Autenticar con correo/contraseña y emitir JWT. |
-| `GET` | `/api/auth/session` | ADMIN, Bearer o cookie de sesión | Devolver el perfil administrativo autenticado. |
+| `GET` | `/api/auth/session` | ADMIN; Bearer o cookie de sesión | Devolver el perfil administrativo autenticado. |
 | `POST` | `/api/auth/logout` | Origen web confiable | Expirar la cookie administrativa. |
-| `GET` | `/api/usuarios/me` | Bearer requerido | Devolver el perfil de la cuenta activa; no requiere rol concreto. |
-| `GET` | `/api/usuarios` | ADMIN, Bearer o cookie | Listar campos seleccionados de usuarios. |
+| `GET` | `/api/usuarios/me` | Permiso `PROFILE_VIEW_OWN`; Bearer o cookie | Devolver el perfil de la cuenta activa. |
+| `GET` | `/api/usuarios` | Permiso `USERS_LIST`; Bearer o cookie | Listar campos seleccionados de usuarios. |
 | `GET` | `/api/health` | Público | Verificar consulta de base de datos. |
 | `POST`, `OPTIONS` | `/api/leads` | Público; OPTIONS es preflight | Validar y registrar un lead. |
 | `GET` | `/api/municipios` | Público | Entregar departamentos y municipios del catálogo local. |
@@ -47,9 +47,9 @@ El access token vence en una hora y el refresh token en siete días. No existe r
 
 ### `GET /api/auth/session` y `POST /api/auth/logout`
 
-`GET /api/auth/session` requiere ADMIN y devuelve `id`, nombres, apellidos, correo y rol (200); errores de autenticación/autorización dan 401/403.
+`GET /api/auth/session` requiere ADMIN y devuelve `id`, nombres, apellidos, correo y rol (200); errores de autenticación/autorización dan 401/403. La resolución de identidad acepta Bearer o la cookie administrativa.
 
-`POST /api/auth/logout` exige origen igual al configurado como `WEB_ORIGIN` (403 si no es confiable), expira la cookie y devuelve `{ "ok": true }`. No revoca JWT ni refresh tokens.
+`POST /api/auth/logout` exige un origen confiable según `WEB_ORIGIN` (o la comparación con el host HTTPS cuando no se configura esa variable en producción); si no lo es, responde 403. Expira la cookie y devuelve `{ "ok": true }`. No revoca JWT ni refresh tokens.
 
 ## Leads y catálogo
 
@@ -76,16 +76,18 @@ La ruta expone CORS `*` para POST/OPTIONS. No requiere token. Las pruebas dispon
 
 ### `GET /api/usuarios/me`
 
-Exige Bearer JWT. Consulta el usuario y rol actuales y exige que la cuenta esté activa. Devuelve `id`, nombres, apellidos, correo, teléfono y nombre de rol; 401 si el token o la cuenta no son válidos y 500 ante fallo interno.
+Exige una identidad válida (Bearer JWT o cookie) y el permiso `PROFILE_VIEW_OWN`; actualmente se concede a `ADMIN`, `PROMOTOR` y `NEGOCIO`. La autenticación consulta el usuario y rol actuales y exige que la cuenta esté activa. Devuelve `id`, nombres, apellidos, correo, teléfono y nombre de rol; 401 si la identidad no es válida, 403 si el rol no tiene permiso y 500 ante fallo interno.
 
 ### `GET /api/usuarios`
 
-Exige rol ADMIN. Devuelve lista sin caché, ordenada por creación, con id, nombres, apellidos, correo, teléfono, activo, último acceso, rol y fechas. Respuestas de identidad inválida/rol insuficiente: 401/403; fallo interno: 500.
+Exige el permiso `USERS_LIST`, asignado actualmente solo a `ADMIN`. Devuelve lista sin caché, ordenada por creación, con id, nombres, apellidos, correo, teléfono, activo, último acceso, rol y fechas. Respuestas de identidad inválida/rol insuficiente: 401/403; fallo interno: 500.
 
 ## Salud y prueba de rol
 
 - `GET /api/health`: consulta `Rol.findFirst()`. Devuelve 200 `{ ok: true, database: "connected" }` o 500 `{ ok: false, database: "disconnected" }`. No comprueba compatibilidad total del esquema ni estado de migraciones.
 - `GET /api/test/admin`: exige rol ADMIN; 200 devuelve `{ ok: true, message, rol: "ADMIN" }`, 401 si no hay identidad válida y 403 si el rol es insuficiente.
+
+La matriz de permisos y las reglas de propiedad se definen en `app/lib/authorization/permissions.ts` y `app/lib/authorization/policies.ts`. Los handlers de usuarios aplican permisos; las reglas de propiedad para campañas/empresas no están conectadas a rutas de dominio existentes.
 
 ## CORS y límites
 

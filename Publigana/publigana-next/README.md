@@ -1,6 +1,6 @@
 # PubliGana Web
 
-Aplicación web y API de PubliGana construida con Next.js App Router, React, TypeScript, Tailwind CSS, Prisma ORM 7 y PostgreSQL.
+Aplicación web y API de PubliGana construida con Next.js App Router 16.5.3, React 19.2.8, TypeScript 5.9.3, Tailwind CSS 4 y Prisma ORM 7 (CLI 7.10.1, Client 7.10.0 y adaptador PostgreSQL 7.9.1), según `package-lock.json`.
 
 ## Desarrollo local
 
@@ -22,6 +22,7 @@ Configura `DATABASE_URL`, `JWT_SECRET` y, para la sesión web administrativa, `W
 - `npm run test:location-form`
 - `npm run test:register`
 - `npm run test:security`
+- `npm run test:authorization`
 - `npm run build`
 
 Las definiciones están en `package.json`. No hay script npm genérico `test`.

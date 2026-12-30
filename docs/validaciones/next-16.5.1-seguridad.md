@@ -1,5 +1,7 @@
 # Diagnóstico de seguridad de dependencias — Next.js 16.5.1
 
+> **Registro histórico (2026-12-09 a 2026-12-10):** la versión actual del lockfile es Next.js 16.5.3. Las auditorías, versiones transitivas y decisiones de este informe corresponden a las fases y árboles descritos en él; no representan una auditoría de dependencias actual.
+
 **Fase:** E.2 — diagnóstico y planificación  
 **Consulta de fuentes:** 2026-12-09  
 **Ejecución E.3.1:** 2026-12-10  

@@ -2,7 +2,7 @@
 
 ## Configuración
 
-El esquema declara PostgreSQL. Prisma ORM 7 genera el cliente en `app/generated/prisma`; la aplicación usa el adaptador `PrismaPg` de `@prisma/adapter-pg` y el driver `pg`. `prisma.config.ts` apunta a `prisma/schema.prisma`, configura el seed y obtiene `DATABASE_URL`.
+El esquema declara PostgreSQL. Según el lockfile actual, Prisma CLI es 7.10.1, `@prisma/client` es 7.10.0 y `@prisma/adapter-pg` es 7.9.1; el cliente se genera en `app/generated/prisma`. La aplicación usa el adaptador `PrismaPg` y el driver `pg` 8.23.0. `prisma.config.ts` apunta a `prisma/schema.prisma`, configura el seed y obtiene `DATABASE_URL`.
 
 No se verificó durante esta actualización qué instancia/bifurcación de Neon utiliza producción, ni su estado actual. No expongas ni copies URLs de conexión. La estructura descrita a continuación corresponde al esquema del repositorio salvo que se indique expresamente que se trata de una observación previa de una base.
 

@@ -24,3 +24,9 @@ La raíz Git está en el directorio que contiene `Publigana/`. Las rutas de cód
 - **Pendiente de verificar** marca información que el repositorio no permite concluir.
 - Los ejemplos de configuración usan marcadores y no contienen credenciales reales.
 - La documentación no sustituye la revisión de esquema, permisos o configuración antes de un despliegue.
+
+## Vigencia y alcance
+
+Las versiones vigentes de Next.js, React, TypeScript y Prisma se toman del lockfile de `Publigana/publigana-next`; las tablas y evidencias históricas no sustituyen esa fuente. Los informes de [`validaciones/`](validaciones/) son registros fechados de ejecuciones anteriores, incluidos los realizados con Next.js 16.5.1; no certifican el estado actual del código, las dependencias, la base de datos ni el despliegue.
+
+La documentación servida en la ruta web `/docs` se define en `Publigana/publigana-next/app/docs/content.ts`. No se modificó en esta revisión porque la solicitud limita los cambios a archivos documentales, no a código TypeScript. Ese contenido todavía describe el dashboard como estático y omite que la autorización ya se usa en las rutas de usuarios; requiere una actualización separada dentro del alcance de código.
