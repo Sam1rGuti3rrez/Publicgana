@@ -42,6 +42,14 @@
     "eslint-config-expo": "^57.0.2",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "metro@0.84.4": {
+      "image-size": "2.0.3"
+    },
+    "@expo/fingerprint@0.20.17": {
+      "minimatch": "11.0.28"
+    }
+  },
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
